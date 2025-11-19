@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini Master: Toolkit Edition</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💎</text></svg>">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto:wght@400;700&display=swap');
+
+        :root {
+            --brand-teal: #40B5AD; 
+            --brand-dark: #2F4F4F;
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #ffffff;
+            --accent-yellow: #f1c40f; 
+            --error-red: #ff6b6b;
+            --success-green: #2ecc71;
+            
+            /* Colores específicos para etiquetas de avatar */
+            --avatar-novice-bg: #cccccc; 
+            --avatar-novice-text: #000000; 
+            --avatar-executive-bg: var(--brand-teal);
+            --avatar-executive-text: #ffffff; 
+            --avatar-master-bg: var(--brand-dark);
+            --avatar-master-text: #ffffff; 
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: radial-gradient(#333 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .retro-font { font-family: 'Press Start 2P', cursive; }
+
+        .game-container {
+            width: 100%;
+            max-width: 950px;
+            background-color: var(--card-bg);
+            border: 4px solid var(--brand-teal);
+            border-radius: 20px;
+            box-shadow: 0 0 60px rgba(64, 181, 173, 0.2);
+            overflow: hidden;
+            position: relative;
+            min-height: 850px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: var(--brand-teal);
+            padding: 20px;
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid #fff;
+        }
+        .header h1 { margin: 0; color: white; text-shadow: 2px 2px 0 #000; font-size: 1.2em; }
+
+        /* AVATAR */
+        .avatar-wrapper {
+            position: absolute;
+            top: 85px;
+            right: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 10;
+        }
+        .avatar-circle {
+            width: 90px;
+            height: 90px;
+            background: #fff;
+            border: 4px solid var(--brand-teal); 
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            transition: transform 0.3s;
+        }
+        .avatar-label {
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 0.7em;
+            margin-top: -15px;
+            font-weight: bold;
+            z-index: 11;
+            white-space: nowrap;
+        }
+
+        /* PANTALLAS */
+        .screen { display: none; padding: 30px; flex-direction: column; flex-grow: 1; }
+        .screen.active { display: flex; }
+        
+        /* PANTALLA DE SELECCIÓN DE AVATAR */
+        #select-avatar-screen {
+            text-align: center;
+            justify-content: center;
+        }
+        .avatar-options {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+            margin-bottom: 40px;
+        }
+        .avatar-option {
+            background: #2a2a2a;
+            border: 3px solid #444;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            line-height: 1.2;
+        }
+        .avatar-option:hover {
+            border-color: var(--brand-teal);
+            transform: scale(1.05);
+        }
+        .avatar-option.selected {
+            border-color: var(--accent-yellow);
+            box-shadow: 0 0 15px rgba(241, 196, 15, 0.5);
+            background: #333;
+        }
+        
+        .castle-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+        .castle-card {
+            background: #2a2a2a;
+            border: 2px solid #444;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .castle-card:hover {
+            border-color: var(--brand-teal);
+            transform: translateY(-5px);
+            background: #333;
+        }
+
+        /* Estilo específico para la Omega */
+        .omega-icon {
+            font-family: 'Times New Roman', serif; 
+            font-weight: bold;
+            color: var(--brand-teal);
+            background-color: white;
+            border-radius: 50%; 
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 0.8em; 
+            height: 0.8em; 
+            font-size: 3em; 
+            margin: 0 auto; 
+        }
+
+        /* DATA TABLE STYLE */
+        .data-table {
+            width: 100%;
+            max-width: 400px;
+            margin: 15px 0;
+            border-collapse: collapse;
+            font-family: monospace;
+            font-size: 0.9em;
+            background: #333;
+            color: #fff;
+        }
+        .data-table th, .data-table td {
+            border: 1px solid #555;
+            padding: 8px;
+            text-align: center;
+        }
+        .data-table th {
+            background-color: var(--brand-teal);
+            color: #000;
+        }
+
+        /* Puzzle Area */
+        .puzzle-area {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            min-height: 100px;
+            border: 2px dashed #555;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        .block-btn {
+            background: var(--brand-teal);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            border-bottom: 3px solid #2a7a74;
+            font-size: 0.9em;
+            transition: 0.2s;
+            user-select: none;
+            animation: popIn 0.3s;
+            font-weight: bold;
+        }
+        .block-btn:hover { transform: translateY(-2px); }
+        
+        textarea {
+            width: 100%;
+            height: 100px;
+            background: #2c2c2c;
+            color: white;
+            border: 2px solid #555;
+            border-radius: 10px;
+            padding: 15px;
+            box-sizing: border-box;
+            resize: none;
+            font-family: 'Roboto', sans-serif;
+            font-size: 1em;
+        }
+        textarea:focus { outline: none; border-color: var(--brand-teal); }
+
+        /* FILE UPLOAD */
+        .file-upload-area {
+            background: #252525;
+            border: 2px dashed var(--brand-teal);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        input[type="file"] { display: none; }
+        .file-label {
+            background: #333;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            border: 1px solid #555;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .file-label:hover { background: #444; }
+        .download-link {
+            color: var(--brand-teal);
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 0.9em;
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        /* PROGRESS BAR */
+        #analysis-progress-container {
+            width: 100%;
+            background-color: #333;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+            overflow: hidden;
+            border: 1px solid #555;
+        }
+        #analysis-progress-bar {
+            width: 0%;
+            height: 20px;
+            background-color: var(--success-green);
+            transition: width 0.2s ease;
+            background-image: linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent);
+            background-size: 40px 40px;
+            animation: progress-stripes 1s linear infinite;
+        }
+        @keyframes progress-stripes { from { background-position: 40px 0; } to { background-position: 0 0; } }
+        #analysis-text {
+            font-family: monospace;
+            font-size: 0.8em;
+            color: var(--accent-yellow);
+            margin-top: 5px;
+            text-align: center;
+            display: none;
+        }
+
+        /* Feedback */
+        .error-box {
+            background: rgba(231, 76, 60, 0.1);
+            border-left: 5px solid var(--error-red);
+            padding: 15px;
+            margin-top: 15px;
+            color: #ffcccc;
+            display: none;
+            animation: shake 0.4s;
+        }
+        .gemini-box {
+            background: #f4f4f4;
+            color: #333;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+            font-family: 'Courier New', Courier, monospace;
+            position: relative;
+            display: none;
+            border: 2px solid var(--brand-teal);
+            white-space: pre-wrap;
+        }
+        .gemini-box::before {
+            content: "🤖 Gemini Response:";
+            position: absolute;
+            top: -12px;
+            left: 15px;
+            background: var(--brand-teal);
+            color: white;
+            padding: 2px 10px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .pro-tip {
+            background: linear-gradient(135deg, #2c3e50, #000);
+            border: 2px solid var(--accent-yellow);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+            animation: slideUp 0.5s;
+        }
+        
+        .controls { margin-top: 20px; display: flex; gap: 10px; }
+        .btn-primary { background: var(--brand-teal); color: white; border: none; padding: 12px 24px; border-radius: 5px; cursor: pointer; font-family: 'Press Start 2P'; font-size: 0.8em; border-bottom: 4px solid #2a7a74; }
+        .btn-secondary { background: #555; border-bottom: 4px solid #333; }
+
+        /* BOTON COPIAR */
+        .btn-copy {
+            background: transparent;
+            border: 2px solid var(--brand-teal);
+            color: var(--brand-teal);
+            margin-top: 15px;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Roboto', sans-serif;
+            font-weight: bold;
+            font-size: 0.9em;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-copy:hover {
+            background: rgba(64, 181, 173, 0.1);
+            transform: translateY(-2px);
+        }
+
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        .bounce { animation: bounce 2s infinite; }
+        
+        /* FOOTER PROPIEDAD */
+        .footer { 
+            text-align: center; 
+            margin-top: 30px; 
+            font-size: 0.6em; 
+            color: #555;
+            padding: 10px 0 20px 0; 
+            border-top: 1px solid #333;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="header">
+        <h1 class="retro-font">Gemini Puzzle</h1>
+    </div>
+
+    <div id="avatar-display" class="avatar-wrapper" style="display: none;">
+        <div class="avatar-circle bounce" id="avatar-icon"></div>
+        <div class="avatar-label retro-font" id="avatar-text"></div>
+    </div>
+
+    <div id="select-avatar-screen" class="screen active">
+        <h2 class="retro-font" style="color: var(--brand-teal); font-size: 1.1em;">Elige tu Personaje</h2>
+        <p style="color: #ccc;">Selecciona un avatar para tu viaje de aprendizaje:</p>
+
+        <div class="avatar-options">
+            <div class="avatar-option" data-emoji="🍄" data-name="Mario Bros" onclick="selectAvatar('🍄', this)">
+                <span style="font-size: 3em;">🍄</span>
+                <p>Mario Bros</p>
+            </div>
+            <div class="avatar-option" data-emoji="🧭" data-name="Explorer" onclick="selectAvatar('🧭', this)">
+                <span style="font-size: 3em;">🧭</span>
+                <p>Explorer</p>
+            </div>
+            <div class="avatar-option" data-emoji="⚔️" data-name="Zelda/Link" onclick="selectAvatar('⚔️', this)">
+                <span style="font-size: 3em;">⚔️</span>
+                <p>Zelda/Link</p>
+            </div>
+            <div class="avatar-option" data-emoji="👾" data-name="Pac-Man" onclick="selectAvatar('👾', this)">
+                <span style="font-size: 3em;">👾</span>
+                <p>Pac-Man</p>
+            </div>
+        </div>
+
+        <button class="btn-primary retro-font" id="start-game-btn" onclick="goToMenu()" style="display:none;">
+            Iniciar Misión ▶
+        </button>
+    </div>
+
+
+    <div id="menu-screen" class="screen">
+        <h2 class="retro-font" style="text-align: center; color: var(--brand-teal);">Selecciona tu Misión</h2>
+        <div class="castle-grid">
+            <div class="castle-card" onclick="startCastle(0)">
+                <span class="omega-icon">Ω</span>
+                <h3 class="retro-font" style="font-size: 0.8em; margin-top: 10px;">Gestión de Comunicación</h3>
+            </div>
+            <div class="castle-card" onclick="startCastle(1)">
+                <span style="font-size: 3em;">📊</span>
+                <h3 class="retro-font" style="font-size: 0.8em; margin-top: 10px;">Data Ninja</h3>
+            </div>
+            <div class="castle-card" onclick="startCastle(2)">
+                <span style="font-size: 3em;">💡</span>
+                <h3 class="retro-font" style="font-size: 0.8em; margin-top: 10px;">Mente Creativa</h3>
+            </div>
+        </div>
+        
+        <div class="footer">
+            Herramienta de Capacitación Interactiva • Desarrollado por: 
+            <strong id="realizador-nombre">NOMBRE DEL REALIZADOR AQUÍ</strong> 
+            para 
+            <strong id="empresa-nombre">NOMBRE DE LA EMPRESA AQUÍ</strong>. © 2025
+        </div>
+    </div>
+
+    <div id="game-screen" class="screen">
+        <div style="margin-bottom: 10px; color: var(--brand-teal);" class="retro-font">
+            NIVEL <span id="level-num">1</span>/3
+        </div>
+
+        <div style="background: rgba(64,181,173,0.1); border-left: 5px solid var(--brand-teal); padding: 15px; border-radius: 5px; margin-bottom: 20px; margin-right: 100px;">
+            <strong>🎯 Misión:</strong>
+            <div id="mission-text" style="margin: 5px 0; line-height: 1.5;">...</div>
+        </div>
+
+        <div id="block-interface" style="display: none;">
+            <p style="font-size: 0.8em; color: #aaa;">👇 Selecciona la lógica matemática correcta:</p>
+            <div id="prompt-build-area" class="puzzle-area" style="border-color: var(--brand-teal);"></div>
+            <div id="blocks-pool" class="puzzle-area" style="border: none; padding: 10px 0;"></div>
+        </div>
+
+        <div id="file-interface" style="display: none;">
+            <div class="file-upload-area">
+                <p style="color:#ddd;">📂 Sube un archivo **(.txt para esta demo)**.</p>
+                <p style="font-size: 0.7em; color: var(--brand-teal); margin-top: -10px;">*(Recuerda: Gemini soporta Word, PDF, PPT, TXT, CSV, imágenes...)*</p>
+                <span class="download-link" onclick="downloadSampleCSV()">[⬇️ Descargar TXT de prueba]</span>
+                <label for="csv-upload" class="file-label">Seleccionar Archivo</label>
+                <input type="file" id="csv-upload" accept=".txt, .csv"> 
+
+                <div id="file-name-display" style="margin-top:10px; font-style:italic; color: var(--accent-yellow);"></div>
+            </div>
+            <p style="font-size: 0.8em; color: #aaa;">⌨️ Escribe tu prompt aquí:</p>
+            <textarea id="file-prompt-input" placeholder="Ej: Pide un resumen ejecutivo de este documento y un mapa mental..." oninput="autoExpandTextarea(this)"></textarea>
+            
+            <div id="analysis-progress-container">
+                <div id="analysis-progress-bar"></div>
+            </div>
+            <div id="analysis-text">Analizando datos...</div>
+        </div>
+
+        <div id="text-interface" style="display: none;">
+            <textarea id="user-input" placeholder="Escribe aquí tu prompt..." oninput="autoExpandTextarea(this)"></textarea>
+        </div>
+
+        <div id="error-message" class="error-box"></div>
+
+        <div class="controls">
+            <button id="btn-execute" class="btn-primary" onclick="evaluateGame()">⚡ Ejecutar</button>
+            <button class="btn-primary btn-secondary" onclick="showMenu()">🔙 Menú</button>
+        </div>
+
+        <div id="gemini-result" class="gemini-box"></div>
+
+        <div id="pro-tip-card" class="pro-tip">
+            <h3 class="retro-font" style="color: var(--accent-yellow); font-size: 1em; margin-top: 0;">🏆 ¡Nivel Superado!</h3>
+            <p id="tip-text" style="font-size: 0.9em; margin: 5px 0; color: #ddd;">...</p>
+            
+            <button id="btn-copy-prompt" class="btn-copy" onclick="copyWinningPrompt()">
+                <span>📋</span> Copiar Prompt para Gemini
+            </button>
+            
+            <button class="btn-primary" style="width: 100%; margin-top: 15px; background: white; color: black;" onclick="nextLevel()">Siguiente ▶</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- VARIABLES GLOBALES Y DATOS DE AVATAR ---
+    let selectedAvatarEmoji = "🤖"; // Default avatar
+    let selectedAvatarName = "Gemini AI"; 
+    
+    // Configuración de los estilos de nivel (Novato, Ejecutivo, Maestro)
+    const levelStyles = [
+        // Novato
+        {t:"Novato",c:"var(--avatar-novice-bg)",i:"🙍‍♂️", tc:"var(--avatar-novice-text)"}, 
+        // Ejecutivo
+        {t:"Ejecutivo",c:"var(--avatar-executive-bg)",i:"👨‍💼", tc:"var(--avatar-executive-text)"}, 
+        // Maestro
+        {t:"Maestro",c:"var(--avatar-master-bg)",i:"🧙‍♂️", tc:"var(--avatar-master-text)"}
+    ];
+
+    // --- CONFIGURACIÓN DE DATOS DEL JUEGO ---
+    const gameData = [
+        // CASTILLO 1: GESTIÓN DE COMUNICACIÓN
+        {
+            name: "Gestión de Comunicación",
+            levels: [
+                {
+                    type: 'blocks',
+                    mission: "Arma el prompt para un correo de bienvenida a 'Juan'. Tono cálido.",
+                    blocks: [
+                        { text: "Actúa como RRHH", correct: true },
+                        { text: "Receta de cocina", correct: false, hint: "❌ Irrelevante." },
+                        { text: "Email de bienvenida", correct: true },
+                        { text: "para Juan", correct: true },
+                        { text: "Tono cálido", correct: true }
+                    ],
+                    response: "Asunto: ¡Bienvenido Juan! 🎨\n\nEstamos felices de que te unas al equipo. ¡Esperamos crear cosas geniales juntos!",
+                    tip: "Estructura: Rol + Tarea + Contexto + Tono. ¡Define bien tu objetivo!"
+                },
+                {
+                    type: 'file_text_process', 
+                    mission: "Sube un artículo o documento. Pide un 'Resumen Ejecutivo' de los puntos clave y un 'Mapa Mental' para visualizarlo. Puedes usar el botón de 'Descargar TXT de prueba' si no tienes un archivo.",
+                    keywords: ["resumen", "ejecutivo", "mapa mental", "sintetiza", "puntos clave"],
+                    response: "🤖 **Resumen Ejecutivo:** Se identifican 3 puntos clave (Ética, Velocidad, Integración) del documento proporcionado. \n\n🗺️ **Mapa Mental (Estructura Sugerida):**\n- [Raíz: Título del Documento]\n  - [Rama 1: Concepto Principal 1]\n    - [Sub-rama: Detalle 1.1]\n  - [Rama 2: Concepto Principal 2]\n    - [Sub-rama: Detalle 2.1]\n\n*Esta es una estructura sugerida. Gemini generará el contenido específico.*",
+                    tip: "Gemini puede leer documentos y convertirlos en formatos ejecutivos (Resúmenes) o visuales (Mapas Mentales). ¡No pierdas tiempo leyendo documentos largos!"
+                },
+                {
+                    type: 'text',
+                    mission: "Actúa como un **Gerente de Cobranzas**. Pide a Gemini que asuma el rol de un **cliente difícil** que muestra **objeciones** y una **negación** para pagar una **factura**. Pídele que genere la primera respuesta del cliente, llena de excusas y objeciones.",
+                    keywords: ["cliente difícil", "objeciones", "factura", "negación"], 
+                    response: "Cliente (IA) dice: 'No pagaré esa factura. El servicio falló hace tres meses y nadie me dio soporte. Además, la cifra está mal. No me contacte hasta que no me muestre una prueba de que el sistema funcionó. Estoy muy ocupado.'",
+                    tip: "Usa el Roleplay para practicar interacciones difíciles (cobranza, negociación, soporte) con la IA. ¡Te prepara para escenarios reales y te ayuda a desarrollar habilidades blandas!"
+                }
+            ]
+        },
+        // CASTILLO 2: DATA NINJA
+        {
+            name: "Análisis de Datos", 
+            levels: [
+                {
+                    type: 'blocks',
+                    mission: "Arma el prompt para pedirle a Gemini que calcule el PROMEDIO de la columna 'Ventas'.<br><br>" + 
+                                  "<table class='data-table'><tr><th>A (Prod)</th><th>B (Ventas)</th></tr>" +
+                                  "<tr><td>Widget X</td><td>100</td></tr><tr><td>Widget Y</td><td>200</td></tr><tr><td>Widget Z</td><td>150</td></tr></table>",
+                    blocks: [
+                        { text: "(Suma Total Ventas) ÷ (Total de Ítems)", correct: true },
+                        { text: "(Suma Total Ventas)", correct: false, hint: "❌ Esto te daría el total (450), pero no el promedio." },
+                        { text: "(Contar Ventas)", correct: false, hint: "❌ Esto te diría '3', pero no el promedio de ventas." }
+                    ],
+                    response: "El promedio de las ventas es 150.\n\n(Cálculo realizado: 100 + 200 + 150 = 450 / 3 = 150).",
+                    tip: "¡Exacto! No necesitas saber Excel. Solo describe la operación matemática (Suma / Cantidad) y Gemini lo hará."
+                },
+                {
+                    type: 'file', 
+                    mission: "Sube el archivo CSV. Pide calcular los ESTADÍSTICOS PRINCIPALES (Promedio, Mediana, Moda, Mínimo, Máximo y Desviación Estándar). Puedes usar el botón de 'Descargar TXT de prueba' si no tienes un archivo.",
+                    keywords: ["promedio", "mediana", "moda", "estadísticos", "estadisticos"],
+                    tip: "¡Excelente! Pedir 'Estadísticos Principales' te ahorra tiempo y te da una visión completa de tus datos."
+                },
+                {
+                    type: 'text',
+                    mission: "Actúa como Analista Senior de Riesgos y evalúa este patrón. Pide a Gemini que asigne un Nivel de Riesgo (Bajo/Medio/Alto) y justifique brevemente: '10 compras de bajo monto en 5 minutos desde 3 países diferentes, usando una tarjeta nueva'.",
+                    keywords: ["analista", "riesgo", "patrón", "nivel", "alto", "fraude"],
+                    response: "🚨 **NIVEL DE RIESGO: ALTO** 🚨\n\n**Justificación:** Este es un patrón de **'Carding'** (prueba de tarjetas). El atacante usa montos bajos para verificar que la tarjeta es válida antes de hacer una compra grande. La velocidad y el cambio de geolocalización (3 países) son indicadores críticos de fraude.",
+                    tip: "La clave es usar la palabra 'Actúa como' para que Gemini aplique su razonamiento experto, lo que lo hace accesible a cualquiera sin conocimientos de código."
+                }
+            ]
+        },
+        // CASTILLO 3: MENTE CREATIVA (¡NUEVOS NIVELES!)
+        {
+            name: "Mente Creativa", 
+            levels: [
+                {
+                    type: 'blocks',
+                    mission: "Crea 5 nombres creativos, inspirados en la **mitología** o la **tecnología**, para el nuevo sistema de **Inteligencia Artificial** que Openpay utilizará para la **prevención de fraude** en las transacciones.",
+                    blocks: [
+                        { text: "5 nombres creativos", correct: true },
+                        { text: "IA de protección", correct: true },
+                        { text: "anti-fraude", correct: true },
+                        { text: "mitología", correct: true },
+                        { text: "Receta de cocina", correct: false, hint: "❌ Irrelevante. Busca términos de seguridad o IA." }
+                    ],
+                    response: "1. Guardian AI (IA Guardián)\n2. Minerva Shield (Escudo de Minerva)\n3. Sentinel Fraud\n4. Cortex Vetting\n5. Cerberus Key (Llave Cerbero)",
+                    tip: "Define bien tu audiencia y cantidad, y usa términos de campo (IA, Seguridad, Mitología) para respuestas creativas."
+                },
+                {
+                    type: 'text',
+                    mission: "Genera un **eslogan** corto (máximo **4 palabras**) que resalte la capacidad de Openpay para permitir a cualquier negocio **cobrar** de forma **inmediata** a través de **redes sociales** o WhatsApp, sin necesidad de una tienda en línea. **(¡Respuesta libre y creativa!)**",
+                    // Se eliminan las palabras clave para permitir texto libre.
+                    keywords: ["eslogan", "cobrar", "redes sociales", "inmediata"], 
+                    response: "El eslogan que generaste fue validado por su creatividad. La IA lo habría procesado y te habría devuelto varias opciones, como: 'Vende en redes, cobra al instante.', 'Tu link es tu tienda.', 'Cobro fácil, negocio ágil.' ¡Bien hecho!",
+                    tip: "En tareas de creatividad pura, concéntrate en la idea y la restricción (4 palabras), y deja que Gemini haga el trabajo pesado de generar opciones."
+                },
+                {
+                    type: 'text',
+                    mission: "Asume el rol de un **Consultor de Negocios Digitales**. Explica el concepto de **Pasarela de Pago** a un cliente, usando la **analogía** de un **'Puesto de Peaje Universal'** que acepta todas las **monedas digitales** del mercado (tarjetas, efectivo, transferencias) a través de una sola **integración**.",
+                    keywords: ["Consultor de Negocios Digitales", "Pasarela de Pago", "analogía", "Puesto de Peaje Universal", "integración"],
+                    response: "Imagina que tu negocio es un país. La Pasarela de Pago es el único **Puesto de Peaje Universal** en la frontera. En lugar de tener una fila diferente para cada moneda (Visa, Mastercard, SPEI, OXXO), este puesto procesa **todas** las **monedas digitales** a través de una sola **integración**. ¡Fácil y rápido!",
+                    tip: "El 'Roleplay' (`Actúa como`) le da autoridad y tono a la respuesta, y las analogías hacen que conceptos complejos (Pasarela) sean sencillos de entender."
+                }
+            ]
+        }
+    ];
+
+    let currentCastle = 0;
+    let currentLevel = 0;
+    let selectedBlocks = [];
+    let uploadedFileContent = null;
+    let globalAvatarEmoji = "🧑‍💻"; 
+
+    // --- FUNCIÓN DE SELECCIÓN DE AVATAR (NUEVA) ---
+    function selectAvatar(emoji, element) {
+        selectedAvatarEmoji = emoji;
+        
+        // Remover selección previa
+        document.querySelectorAll('.avatar-option').forEach(opt => {
+            opt.classList.remove('selected');
+        });
+
+        // Aplicar nueva selección
+        element.classList.add('selected');
+        document.getElementById('start-game-btn').style.display = 'block';
+    }
+
+    function goToMenu() {
+        document.getElementById('select-avatar-screen').classList.remove('active');
+        document.getElementById('menu-screen').classList.add('active');
+        document.getElementById('avatar-display').style.display = 'none';
+        updateAvatar(); 
+    }
+
+    // --- FUNCIONES PRINCIPALES DE PANTALLA ---
+    function showMenu() {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById('menu-screen').classList.add('active');
+        document.getElementById('avatar-display').style.display = 'none';
+    }
+
+
+    // --- UTILIDADES MATEMÁTICAS ---
+    function calculateStats(arr) {
+        if(arr.length === 0) return null;
+        const sorted = [...arr].sort((a, b) => a - b);
+        const sum = arr.reduce((a, b) => a + b, 0);
+        const n = arr.length;
+        const mean = sum / n;
+        const min = sorted[0];
+        const max = sorted[n - 1];
+        let median;
+        if (n % 2 === 0) median = (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+        else median = sorted[Math.floor(n / 2)];
+        
+        const frequency = {};
+        let maxFreq = 0;
+        let modes = [];
+        arr.forEach(val => {
+            frequency[val] = (frequency[val] || 0) + 1;
+            if (frequency[val] > maxFreq) maxFreq = frequency[val];
+        });
+        if (maxFreq > 1) { 
+            for (const key in frequency) {
+                if (frequency[key] === maxFreq) modes.push(Number(key));
+            }
+        }
+        const modeStr = modes.length > 0 ? modes.join(", ") : "No hay moda única";
+        const variance = arr.reduce((acc, val) => acc + Math.pow(val - mean, 2), 0) / n;
+        const stdDev = Math.sqrt(variance);
+
+        return { mean, median, modeStr, min, max, stdDev };
+    }
+
+    // --- FUNCIÓN DE COPIAR PROMPT ---
+    function copyWinningPrompt() {
+        let textToCopy = "";
+        const data = gameData[currentCastle].levels[currentLevel];
+
+        if (data.type === 'blocks') {
+            const promptParts = selectedBlocks.filter(b => b.correct).map(b => b.text);
+            textToCopy = "Calcula: " + promptParts.join(" ");
+            
+            if (currentCastle === 1 && currentLevel === 0) { 
+                 textToCopy += " de la columna 'Ventas' de la tabla anterior.";
+            }
+
+        } else if (data.type === 'file' || data.type === 'file_text_process') {
+            textToCopy = document.getElementById('file-prompt-input').value;
+        } else {
+            textToCopy = document.getElementById('user-input').value;
+        }
+
+        if (!textToCopy || textToCopy.trim().length === 0) {
+            textToCopy = "Prompt vacío"; 
+        }
+
+        navigator.clipboard.writeText(textToCopy).then(() => {
+            const btn = document.getElementById('btn-copy-prompt');
+            const originalHTML = btn.innerHTML;
+            
+            btn.innerHTML = "✅ ¡Copiado! Pégalo en Gemini";
+            btn.style.background = "var(--success-green)";
+            btn.style.borderColor = "var(--success-green)";
+            btn.style.color = "white";
+            
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+                btn.style.background = "transparent";
+                btn.style.borderColor = "var(--brand-teal)";
+                btn.style.color = "var(--brand-teal)";
+            }, 2000);
+        });
+    }
+
+    // --- GESTIÓN DE ARCHIVOS ---
+    function downloadSampleCSV() {
+        const txtContent = "data:text/plain;charset=utf-8,Este es un texto de prueba para simular un documento. Incluye conceptos clave como Ética, Velocidad e Integración que son relevantes para el resumen ejecutivo solicitado en el nivel 2 del castillo de Gestión de Comunicación. Los datos de ventas son 1200, 1500, 1100, 1800, 2000, 1750, 1500, 2200. Cliente difícil, objeciones, factura, negación.";
+        const encodedUri = encodeURI(txtContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "documento_prueba.txt");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    document.getElementById('csv-upload').addEventListener('change', function(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        // Validar si es CSV/TXT o si es un documento "simulado"
+        if (file.name.toLowerCase().endsWith('.txt') || file.name.toLowerCase().endsWith('.csv')) {
+             document.getElementById('file-name-display').innerText = "Archivo: " + file.name;
+            const reader = new FileReader();
+            reader.onload = function(e) { uploadedFileContent = e.target.result; };
+            reader.readAsText(file);
+        } else {
+            document.getElementById('file-name-display').innerText = `Archivo: ${file.name} (Análisis simulado)`;
+            // Simular contenido para documentos no-CSV/TXT (Word/PDF/etc.)
+            uploadedFileContent = "Contenido de texto de un archivo simulado para prueba de Word/PDF.";
+        }
+    });
+
+    // --- MOTOR DEL JUEGO ---
+    function goToMenu() {
+        document.getElementById('select-avatar-screen').classList.remove('active');
+        document.getElementById('menu-screen').classList.add('active');
+        document.getElementById('avatar-display').style.display = 'none';
+        updateAvatar(); 
+    }
+
+    function startCastle(index) {
+        currentCastle = index;
+        currentLevel = 0;
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById('game-screen').classList.add('active');
+        document.getElementById('avatar-display').style.display = 'flex';
+        loadLevel();
+    }
+
+    function updateAvatar() {
+        const icon = document.getElementById('avatar-icon');
+        const label = document.getElementById('avatar-text');
+        
+        const s = levelStyles[currentLevel];
+        
+        icon.innerText = selectedAvatarEmoji; 
+        label.innerText = s.t; 
+        
+        // Aplicar colores de la marca para el label
+        label.style.background = s.c;
+        label.style.color = s.tc; 
+        
+        icon.classList.remove('bounce'); void icon.offsetWidth; icon.classList.add('bounce');
+    }
+
+    function loadLevel() {
+        const data = gameData[currentCastle].levels[currentLevel];
+        document.getElementById('level-num').innerText = currentLevel + 1;
+        document.getElementById('mission-text').innerHTML = data.mission; 
+        document.getElementById('gemini-result').style.display = 'none';
+        document.getElementById('pro-tip-card').style.display = 'none';
+        document.getElementById('error-message').style.display = 'none';
+        document.getElementById('analysis-progress-container').style.display = 'none';
+        document.getElementById('analysis-text').style.display = 'none';
+        document.querySelector('.controls').style.display = 'flex'; // Asegura que los controles estén visibles
+        updateAvatar();
+
+        document.getElementById('block-interface').style.display = 'none';
+        document.getElementById('text-interface').style.display = 'none';
+        document.getElementById('file-interface').style.display = 'none';
+
+        if (data.type === 'blocks') {
+            setupBlocks(data);
+        } else if (data.type === 'file' || data.type === 'file_text_process') {
+            document.getElementById('file-interface').style.display = 'block';
+            // Restablecer el input de archivo para que el evento change se dispare
+            document.getElementById('csv-upload').value = ""; 
+            document.getElementById('file-prompt-input').value = "";
+            document.getElementById('file-name-display').innerText = "";
+            uploadedFileContent = null;
+        } else {
+            document.getElementById('text-interface').style.display = 'block';
+            document.getElementById('user-input').value = '';
+        }
+    }
+
+    function setupBlocks(data) {
+        document.getElementById('block-interface').style.display = 'block';
+        selectedBlocks = [];
+        document.getElementById('prompt-build-area').innerHTML = '';
+        const pool = document.getElementById('blocks-pool');
+        pool.innerHTML = '';
+        
+        data.blocks.forEach(b => {
+            const btn = document.createElement('button');
+            btn.className = 'block-btn';
+            btn.innerText = b.text;
+            btn.onclick = () => { selectedBlocks.push(b); btn.style.display = 'none'; renderBlocksArea(); };
+            pool.appendChild(btn);
+        });
+    }
+
+    function renderBlocksArea() {
+        const area = document.getElementById('prompt-build-area');
+        area.innerHTML = '';
+        selectedBlocks.forEach((b, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'block-btn';
+            btn.style.background = '#2F4F4F';
+            btn.innerText = b.text;
+            btn.onclick = () => {
+                selectedBlocks.splice(idx, 1);
+                renderBlocksArea();
+                // CORREGIDO: Eliminada la llamada a loadLevel() aquí para mantener los controles
+            };
+            area.appendChild(btn);
+        });
+    }
+
+    function simulateLoading(callback) {
+        const pContainer = document.getElementById('analysis-progress-container');
+        const pBar = document.getElementById('analysis-progress-bar');
+        const pText = document.getElementById('analysis-text');
+        
+        pContainer.style.display = 'block';
+        pText.style.display = 'block';
+        pBar.style.width = '0%';
+        
+        let width = 0;
+        const interval = setInterval(() => {
+            width += 5; 
+            pBar.style.width = width + '%';
+            if (width >= 100) {
+                clearInterval(interval);
+                setTimeout(() => {
+                    pContainer.style.display = 'none';
+                    pText.style.display = 'none';
+                    callback();
+                }, 500);
+            }
+        }, 100);
+    }
+
+    function evaluateGame() {
+        const data = gameData[currentCastle].levels[currentLevel];
+        const errorBox = document.getElementById('error-message');
+        errorBox.style.display = 'none';
+        let success = false;
+        let finalText = "";
+        let promptInput = ''; 
+
+        if (data.type === 'blocks') {
+            const traps = selectedBlocks.filter(b => b.correct === false);
+            if (traps.length > 0) {
+                errorBox.style.display = 'block';
+                errorBox.innerText = traps[0].hint;
+                return;
+            }
+            const correctNeeded = data.blocks.filter(b => b.correct).length;
+            if (selectedBlocks.length < correctNeeded) {
+                errorBox.style.display = 'block';
+                errorBox.innerText = "⚠️ Selecciona la lógica matemática correcta.";
+                return;
+            }
+            success = true;
+            finalText = data.response;
+            promptInput = selectedBlocks.map(b => b.text).join(" "); 
+            if (currentCastle === 1 && currentLevel === 0) promptInput = "Calcula: " + promptInput + " de la columna 'Ventas'.";
+
+        } else if (data.type === 'file' || data.type === 'file_text_process') {
+            promptInput = document.getElementById('file-prompt-input').value; 
+            if (!promptInput || promptInput.trim().length === 0) {
+                errorBox.style.display = 'block'; errorBox.innerText = "⚠️ Escribe tu prompt de resumen/análisis."; return;
+            }
+
+            let matches = 0;
+            data.keywords.forEach(k => { if(promptInput.toLowerCase().includes(k)) matches++; });
+
+            if (matches < 1) {
+                errorBox.style.display = 'block';
+                errorBox.innerText = "⚠️ Tu prompt no tiene las palabras clave correctas (Ej. resumen, mapa mental).";
+                return;
+            }
+            if (!uploadedFileContent) {
+                errorBox.style.display = 'block'; errorBox.innerText = "⚠️ Sube un archivo primero."; return;
+            }
+
+            success = true;
+            if (data.type === 'file') {
+                // Lógica de cálculo de Data Ninja (Stats)
+                const lines = uploadedFileContent.split('\n');
+                let nums = [];
+                if (uploadedFileContent.includes(',')) {
+                    for (let i = 1; i < lines.length; i++) {
+                        const row = lines[i].split(',');
+                        const n = parseFloat(row[1]); 
+                        if(!isNaN(n)) nums.push(n);
+                    }
+                }
+                
+                if (nums.length === 0) {
+                    finalText = "⚠️ No se encontraron datos numéricos para analizar. (Si subiste un Word/PDF, el análisis es simulado en este juego).";
+                } else {
+                    const stats = calculateStats(nums);
+                    finalText = `📊 **Análisis Estadístico Completo de ${nums.length} valores:**\n\n* **Promedio:** ${stats.mean.toFixed(2)}\n* **Mediana:** ${stats.median.toFixed(2)}\n* **Desv. Estándar:** ${stats.stdDev.toFixed(2)}\n\n💡 **Sugerencia:** Este resumen fue generado directamente de tu archivo. ¡Genial!`;
+                }
+
+            } else {
+                // Lógica de procesamiento de texto (Resumen/Mapa Mental)
+                finalText = data.response; 
+            }
+
+        } else {
+            promptInput = document.getElementById('user-input').value; 
+            
+            // Lógica de validación:
+            if (!promptInput || promptInput.trim().length === 0) {
+                errorBox.style.display = 'block'; 
+                errorBox.innerText = "⚠️ Por favor, escribe tu propuesta para el eslogan/roleplay."; 
+                return;
+            }
+
+            // NIVEL 2 MENTE CREATIVA: Eslogan Libre - SIEMPRE DEJA AVANZAR
+            if (currentCastle === 2 && currentLevel === 1) {
+                success = true;
+                finalText = data.response;
+            } else {
+                // Validación normal por palabras clave
+                let matches = 0;
+                data.keywords.forEach(k => { if(promptInput.toLowerCase().includes(k)) matches++; });
+                
+                let minKeywords = 2; // Default
+                if (currentCastle === 0 && currentLevel === 2) minKeywords = 4; // Gestión de Comunicación L3
+                if (currentCastle === 2 && currentLevel === 2) minKeywords = 4; // Mente Creativa L3 (Roleplay/Analogía)
+                
+                if (matches >= minKeywords) { success = true; finalText = data.response; } 
+                else { errorBox.style.display = 'block'; errorBox.innerText = `⚠️ Asegúrate de usar las palabras clave necesarias: ${data.keywords.join(", ")}.`; return; }
+            }
+        }
+
+        if (success) {
+            document.querySelector('.controls').style.display = 'none';
+            
+            const showResult = () => {
+                const resBox = document.getElementById('gemini-result');
+                resBox.style.display = 'block';
+                resBox.innerText = "";
+                let i = 0;
+                function type() {
+                    if (i < finalText.length) {
+                        resBox.innerText += finalText.charAt(i);
+                        i++;
+                        setTimeout(type, 5);
+                    } else {
+                        document.getElementById('pro-tip-card').style.display = 'block';
+                        document.getElementById('tip-text').innerText = data.tip;
+                        document.getElementById('pro-tip-card').scrollIntoView({behavior:'smooth'});
+                        document.querySelector('.controls').style.display = 'flex';
+                    }
+                }
+                type();
+            };
+
+            if (data.type === 'file' || data.type === 'file_text_process') {
+                simulateLoading(showResult);
+            } else {
+                showResult();
+            }
+        }
+    }
+
+    function nextLevel() {
+        currentLevel++;
+        if (currentLevel < gameData[currentCastle].levels.length) loadLevel();
+        else { 
+            alert(`🎉 ¡Castillo ${gameData[currentCastle].name} Completado!`); 
+            showMenu(); 
+        }
+    }
+    
+    // Ejecutar la función de edición de nombres al inicio
+    document.addEventListener('DOMContentLoaded', function() {
+        editFooterNames();
+    });
+    
+    // --- FUNCIÓN DE EDICIÓN DEL FOOTER (PARA EL USUARIO) ---
+    function editFooterNames() {
+        
+        // 🚨 AQUÍ PUEDES EDITAR LOS NOMBRES 🚨
+        const nombreRealizador = "Tu Nombre y Apellido"; 
+        const nombreEmpresa = "Tu Empresa / Organización"; 
+        
+        // --- FIN DE EDICIÓN ---
+        
+        document.getElementById('realizador-nombre').innerText = nombreRealizador;
+        document.getElementById('empresa-nombre').innerText = nombreEmpresa;
+    }
+    
+    // Función para auto-expandir el textarea (añadida para completar el script)
+    function autoExpandTextarea(element) {
+        element.style.height = "100px"; 
+        element.style.height = (element.scrollHeight) + "px";
+    }
+</script>
+</body>
+</html>
